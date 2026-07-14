@@ -1,0 +1,13 @@
+# Never commit secrets or build artifacts
+secrets.yaml
+secrets.yml
+*.pem
+*.key
+*.crt
+.esphome/
+build/
+.pioenvs/
+.pio/
+__pycache__/
+*.pyc
+.DS_Store
