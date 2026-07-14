@@ -20,7 +20,7 @@ Reference it from your ESPHome device YAML:
 
 ```yaml
 external_components:
-  - source: github://YOUR_GITHUB_USERNAME/ge-scale-esphome@main
+  - source: github://jojobird6/ge-scale-esphome@main
     components: [ge_scale]
 
 esp32_ble_tracker:

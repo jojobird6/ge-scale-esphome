@@ -5,7 +5,7 @@ from esphome.components import binary_sensor, ble_client, sensor, text_sensor, t
 import esphome.config_validation as cv
 from esphome.const import CONF_DISABLED_BY_DEFAULT, CONF_ID, CONF_TIME_ID
 
-CODEOWNERS = ["@your_github_username"]
+CODEOWNERS = ["@jojobird6"]
 DEPENDENCIES = ["ble_client"]
 AUTO_LOAD = ["sensor", "text_sensor", "binary_sensor"]
 
