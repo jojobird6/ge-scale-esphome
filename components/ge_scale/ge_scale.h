@@ -100,6 +100,7 @@ class GEScale : public Component, public ble_client::BLEClientNode {
   uint16_t notify_handle_{0};  // fff1 (notify)
   uint16_t write_handle_{0};   // fff2 (write)
   bool handshake_started_{false};
+  int hs_next_{0};  // next unlock-handshake step to send (0..4; 4 = done)
 
   // per-connection measurement state
   bool had_live_{false};        // saw at least one live-weight (0x10) frame

@@ -76,6 +76,7 @@ void GEScale::reset_session_() {
   this->last_weight_change_ms_ = 0;
   this->computing_since_ms_ = 0;
   this->handshake_started_ = false;
+  this->hs_next_ = 0;
 }
 
 void GEScale::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t gattc_if,
@@ -105,6 +106,13 @@ void GEScale::gattc_event_handler(esp_gattc_cb_event_t event, esp_gatt_if_t gatt
       this->start_handshake_();
       break;
     }
+    case ESP_GATTC_WRITE_CHAR_EVT: {
+      // A handshake write was acknowledged: chain the next step immediately instead of
+      // waiting out the wall-clock timer (the timers stay armed as a backstop).
+      if (param->write.handle == this->write_handle_ && this->handshake_started_ && this->hs_next_ < 4)
+        this->send_handshake_step_(this->hs_next_);
+      break;
+    }
     case ESP_GATTC_NOTIFY_EVT: {
       if (param->notify.handle != this->notify_handle_ || param->notify.value_len == 0)
         break;
@@ -128,13 +136,19 @@ void GEScale::start_handshake_() {
   if (this->handshake_started_)
     return;
   this->handshake_started_ = true;
+  this->hs_next_ = 0;
   this->send_handshake_step_(0);
+  // Backstop timers only: normally each write's ack (ESP_GATTC_WRITE_CHAR_EVT) chains
+  // the next step within tens of ms, and these arrive as no-ops.
   this->set_timeout("hs1", HANDSHAKE_STEP_MS, [this]() { this->send_handshake_step_(1); });
   this->set_timeout("hs2", 2 * HANDSHAKE_STEP_MS, [this]() { this->send_handshake_step_(2); });
   this->set_timeout("hs3", 3 * HANDSHAKE_STEP_MS, [this]() { this->send_handshake_step_(3); });
 }
 
 void GEScale::send_handshake_step_(int i) {
+  if (i != this->hs_next_)
+    return;  // this step already went out (ack beat the timer, or vice versa)
+  this->hs_next_++;
   this->write_char_(this->write_handle_, HS[i], HS_LEN[i], ESP_GATT_WRITE_TYPE_RSP);
 }
 
